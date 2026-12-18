@@ -428,3 +428,4 @@ p { text-wrap: pretty; }
 /* scroll-revealed story text starts hidden (GSAP takes over) — avoids a first-frame flash */
 .stage__atelier .rv, .stage__interlude .rv { opacity: 0; visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .stage__atelier .rv, .stage__interlude .rv { transition: none; } }
+.lightbox__img .pic { background-image: none !important; background-color: transparent !important; }
