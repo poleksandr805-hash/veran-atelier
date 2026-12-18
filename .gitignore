@@ -41,3 +41,4 @@ playwright-report/
 qa-output/
 
 !.env.example
+deliverables/
