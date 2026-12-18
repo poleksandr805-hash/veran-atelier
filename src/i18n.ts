@@ -32,7 +32,7 @@ type Dict = {
     title: string; demoBadge: string; demoNote: string; close: string; back: string; next: string; step: string; of: string;
     steps: string[];
     chooseService: string; chooseStaff: string; any: string; anyDesc: string; staff: { id: string; role: string; desc: string }[];
-    chooseDate: string; closed: string; chooseTime: string; noSlots: string; timezone: string;
+    chooseDate: string; closed: string; full: string; chooseTime: string; noSlots: string; timezone: string;
     form: { name: string; phone: string; email: string; notes: string; consent: string; errName: string; errPhone: string; errEmail: string; errConsent: string; required: string };
     review: { title: string; service: string; staff: string; when: string; client: string; price: string; duration: string; confirm: string; edit: string };
     done: { title: string; text: string; code: string; reschedule: string; cancel: string; cancelConfirm: string; cancelled: string; close: string; manage: string; addCal: string };
@@ -58,7 +58,7 @@ const pl: Dict = {
   },
   interlude: { line1: 'Każde cięcie', line2: 'zaczyna się od rozmowy.' },
   services: {
-    label: '02 — Usługi', title1: 'Usługi', title2: 'i rytuały', intro: 'Ceny orientacyjne — końcowa wycena zależy od długości i kondycji włosów. Kliknij usługę, aby zobaczyć szczegóły.',
+    label: '02 — Usługi', title1: 'Usługi', title2: 'i rytuały', intro: 'Ceny orientacyjne — końcowa wycena zależy od długości i kondycji włosów. Wybierz usługę, aby zobaczyć szczegóły.',
     from: 'od', duration: 'Czas', min: 'min', book: 'Zarezerwuj',
     items: {
       women: { name: 'Strzyżenie damskie', desc: 'Konsultacja, mycie z masażem, precyzyjne cięcie dopasowane do rysów twarzy i naturalnego układu włosów, modelowanie.' },
@@ -72,7 +72,7 @@ const pl: Dict = {
   },
   gallery: {
     label: '03 — Galeria', title1: 'Galeria', title2: 'atelier', open: 'Powiększ zdjęcie', close: 'Zamknij galerię', prev: 'Poprzednie', next: 'Następne',
-    captions: { 'interior-arch': 'Wnętrze — światło dzienne', 'tool-comb-dark': 'Detal — grzebień', 'hair-macro-a': 'Faktura — ruch włosa', 'interior-mirror': 'Fotel i lustro', 'stone-columns': 'Materiał — cień i kamień', 'products-dark': 'Pielęgnacja', 'interior-marble': 'Stanowiska', 'tool-brush': 'Narzędzia' },
+    captions: { 'basins-row': 'Stanowisko mycia', 'hair-macro-a': 'Faktura — ruch włosa', 'marble-vanity': 'Marmur i ciepłe światło', 'chair-leather': 'Fotel — czarna skóra', 'marble-basin': 'Detal — marmur i szkło', 'tools-towel': 'Narzędzia gotowe do pracy', 'mirror-light': 'Lustro w porannym świetle', 'products-dark': 'Pielęgnacja' },
   },
   experience: {
     label: '04 — Doświadczenie', title1: 'Doświadczenie', title2: 'VÉRAN',
@@ -111,23 +111,23 @@ const pl: Dict = {
     steps: ['Usługa', 'Specjalista', 'Data', 'Godzina', 'Dane', 'Podsumowanie', 'Potwierdzenie'],
     chooseService: 'Wybierz usługę', chooseStaff: 'Wybierz specjalistę', any: 'Dowolny specjalista', anyDesc: 'Pierwszy wolny termin',
     staff: [
-      { id: 's1', role: 'Senior Stylist', desc: 'Cięcie, kolor, balayage' },
-      { id: 's2', role: 'Colour Specialist', desc: 'Koloryzacja, balayage, pielęgnacja' },
-      { id: 's3', role: 'Stylist', desc: 'Cięcie, modelowanie, pielęgnacja' },
+      { id: 's1', role: 'Stylista senior', desc: 'Cięcie, kolor, balayage' },
+      { id: 's2', role: 'Specjalista koloryzacji', desc: 'Koloryzacja, balayage, pielęgnacja' },
+      { id: 's3', role: 'Stylista', desc: 'Cięcie, modelowanie, pielęgnacja' },
     ],
-    chooseDate: 'Wybierz datę', closed: 'zamknięte', chooseTime: 'Wybierz godzinę', noSlots: 'Brak wolnych terminów tego dnia. Wybierz inną datę.',
-    timezone: 'Czas: Europa/Warszawa',
+    chooseDate: 'Wybierz datę', closed: 'zamknięte', full: 'brak wolnych terminów', chooseTime: 'Wybierz godzinę', noSlots: 'Brak wolnych terminów tego dnia. Wybierz inną datę.',
+    timezone: 'Strefa czasowa: Europa/Warszawa',
     form: {
       name: 'Imię i nazwisko', phone: 'Telefon', email: 'E-mail', notes: 'Uwagi (opcjonalnie)',
       consent: 'Rozumiem, że to rezerwacja demonstracyjna, a dane zostają tylko w mojej przeglądarce.',
-      errName: 'Podaj imię (min. 2 znaki).', errPhone: 'Podaj poprawny numer telefonu, np. +48 600 000 000.', errEmail: 'Podaj poprawny adres e-mail.', errConsent: 'Zaznacz zgodę, aby kontynuować.', required: 'wymagane',
+      errName: 'Podaj imię — same litery, min. 2.', errPhone: 'Podaj poprawny numer telefonu, np. +48 512 345 678.', errEmail: 'Podaj poprawny adres e-mail.', errConsent: 'Zaznacz zgodę, aby kontynuować.', required: 'wymagane',
     },
     review: { title: 'Sprawdź szczegóły', service: 'Usługa', staff: 'Specjalista', when: 'Termin', client: 'Dane', price: 'Cena', duration: 'Czas trwania', confirm: 'Potwierdź rezerwację', edit: 'Zmień' },
     done: {
       title: 'Do zobaczenia.', text: 'Twoja wizyta (demo) została zapisana w tej przeglądarce.', code: 'Kod rezerwacji', reschedule: 'Przenieś wizytę', cancel: 'Anuluj wizytę',
       cancelConfirm: 'Na pewno anulować tę wizytę?', cancelled: 'Wizyta została anulowana.', close: 'Zamknij', manage: 'Zarządzaj', addCal: 'Dodaj do kalendarza (.ics)',
     },
-    slotTaken: 'Ten termin został właśnie zajęty. Wybierz inną godzinę.', resched: 'Przenoszenie wizyty', weekdays: 'Pn,Wt,Śr,Cz,Pt,Sb,Nd',
+    slotTaken: 'Ten termin został właśnie zajęty. Wybierz inną godzinę.', resched: 'Przenoszenie wizyty', weekdays: 'Pn,Wt,Śr,Cz,Pt,So,Nd',
   },
 };
 
@@ -137,7 +137,7 @@ const uk: Dict = {
     description: 'VÉRAN Atelier — бутикове перукарське ательє у Вроцлаві. Стрижка, фарбування, балаяж і стилізація з індивідуальним підходом. Демонстраційний проєкт NEXOR STUDIO.',
   },
   nav: { atelier: 'Ательє', services: 'Послуги', gallery: 'Галерея', contact: 'Контакти', book: 'Записатися', menu: 'Меню', close: 'Закрити', skip: 'Перейти до змісту' },
-  hero: { kicker: 'Hair atelier — Wrocław', title1: 'Мистецтво', title2: 'точності.', sub1: 'Індивідуальний підхід.', sub2: 'Позачасовий стиль.', scroll: 'Гортайте', deco: 'VÉRAN' },
+  hero: { kicker: 'Перукарське ательє — Вроцлав', title1: 'Мистецтво', title2: 'точності.', sub1: 'Індивідуальний підхід.', sub2: 'Позачасовий стиль.', scroll: 'Гортайте', deco: 'VÉRAN' },
   atelier: {
     label: '01 — Ательє', title1: 'Краса —', title2: 'у деталях.',
     p1: 'VÉRAN — ательє, де зачіска створюється як річ, пошита на замовлення. Ми починаємо з розмови, форми обличчя та ритму вашого дня — і лише потім беремо ножиці.',
@@ -160,7 +160,7 @@ const uk: Dict = {
   },
   gallery: {
     label: '03 — Галерея', title1: 'Галерея', title2: 'ательє', open: 'Збільшити фото', close: 'Закрити галерею', prev: 'Попереднє', next: 'Наступне',
-    captions: { 'interior-arch': 'Інтер’єр — денне світло', 'tool-comb-dark': 'Деталь — гребінець', 'hair-macro-a': 'Фактура — рух волосся', 'interior-mirror': 'Крісло й дзеркало', 'stone-columns': 'Матеріал — тінь і камінь', 'products-dark': 'Догляд', 'interior-marble': 'Робочі місця', 'tool-brush': 'Інструменти' },
+    captions: { 'basins-row': 'Зона миття', 'hair-macro-a': 'Фактура — рух волосся', 'marble-vanity': 'Мармур і тепле світло', 'chair-leather': 'Крісло — чорна шкіра', 'marble-basin': 'Деталь — мармур і скло', 'tools-towel': 'Інструменти, готові до роботи', 'mirror-light': 'Дзеркало в ранковому світлі', 'products-dark': 'Догляд' },
   },
   experience: {
     label: '04 — Досвід', title1: 'Досвід', title2: 'VÉRAN',
@@ -193,14 +193,14 @@ const uk: Dict = {
     steps: ['Послуга', 'Спеціаліст', 'Дата', 'Час', 'Дані', 'Перевірка', 'Підтвердження'],
     chooseService: 'Оберіть послугу', chooseStaff: 'Оберіть спеціаліста', any: 'Будь-який спеціаліст', anyDesc: 'Найближчий вільний час',
     staff: [
-      { id: 's1', role: 'Senior Stylist', desc: 'Стрижка, колір, балаяж' },
-      { id: 's2', role: 'Colour Specialist', desc: 'Фарбування, балаяж, догляд' },
-      { id: 's3', role: 'Stylist', desc: 'Стрижка, укладка, догляд' },
+      { id: 's1', role: 'Старший стиліст', desc: 'Стрижка, колір, балаяж' },
+      { id: 's2', role: 'Колорист', desc: 'Фарбування, балаяж, догляд' },
+      { id: 's3', role: 'Стиліст', desc: 'Стрижка, укладка, догляд' },
     ],
-    chooseDate: 'Оберіть дату', closed: 'зачинено', chooseTime: 'Оберіть час', noSlots: 'Цього дня вільного часу немає. Оберіть іншу дату.', timezone: 'Час: Європа/Варшава',
+    chooseDate: 'Оберіть дату', closed: 'зачинено', full: 'немає вільного часу', chooseTime: 'Оберіть час', noSlots: 'Цього дня вільного часу немає. Оберіть іншу дату.', timezone: 'Час: Європа/Варшава',
     form: {
       name: 'Ім’я та прізвище', phone: 'Телефон', email: 'E-mail', notes: 'Коментар (необов’язково)', consent: 'Я розумію, що це демонстраційний запис, а дані залишаються лише в моєму браузері.',
-      errName: 'Вкажіть ім’я (мін. 2 символи).', errPhone: 'Вкажіть коректний номер телефону, напр. +48 600 000 000.', errEmail: 'Вкажіть коректну адресу e-mail.', errConsent: 'Позначте згоду, щоб продовжити.', required: 'обов’язково',
+      errName: 'Вкажіть ім’я — лише літери, мін. 2.', errPhone: 'Вкажіть коректний номер телефону, напр. +48 512 345 678.', errEmail: 'Вкажіть коректну адресу e-mail.', errConsent: 'Позначте згоду, щоб продовжити.', required: 'обов’язково',
     },
     review: { title: 'Перевірте деталі', service: 'Послуга', staff: 'Спеціаліст', when: 'Дата й час', client: 'Дані', price: 'Ціна', duration: 'Тривалість', confirm: 'Підтвердити запис', edit: 'Змінити' },
     done: {
@@ -240,7 +240,7 @@ const en: Dict = {
   },
   gallery: {
     label: '03 — Gallery', title1: 'The atelier', title2: 'gallery', open: 'Enlarge photo', close: 'Close gallery', prev: 'Previous', next: 'Next',
-    captions: { 'interior-arch': 'Interior — daylight', 'tool-comb-dark': 'Detail — comb', 'hair-macro-a': 'Texture — movement', 'interior-mirror': 'Chair and mirror', 'stone-columns': 'Material — shadow and stone', 'products-dark': 'Care', 'interior-marble': 'Stations', 'tool-brush': 'Tools' },
+    captions: { 'basins-row': 'Wash station', 'hair-macro-a': 'Texture — movement', 'marble-vanity': 'Marble and warm light', 'chair-leather': 'Chair — black leather', 'marble-basin': 'Detail — marble and glass', 'tools-towel': 'Tools, laid out', 'mirror-light': 'Mirror in morning light', 'products-dark': 'Care' },
   },
   experience: {
     label: '04 — Experience', title1: 'The VÉRAN', title2: 'experience',
@@ -277,10 +277,10 @@ const en: Dict = {
       { id: 's2', role: 'Colour Specialist', desc: 'Colour, balayage, care' },
       { id: 's3', role: 'Stylist', desc: 'Cut, styling, care' },
     ],
-    chooseDate: 'Choose a date', closed: 'closed', chooseTime: 'Choose a time', noSlots: 'No free times on this day. Please choose another date.', timezone: 'Time zone: Europe/Warsaw',
+    chooseDate: 'Choose a date', closed: 'closed', full: 'fully booked', chooseTime: 'Choose a time', noSlots: 'No free times on this day. Please choose another date.', timezone: 'Time zone: Europe/Warsaw',
     form: {
       name: 'Full name', phone: 'Phone', email: 'E-mail', notes: 'Notes (optional)', consent: 'I understand this is a demo booking and my data stays only in my browser.',
-      errName: 'Enter your name (min. 2 characters).', errPhone: 'Enter a valid phone number, e.g. +48 600 000 000.', errEmail: 'Enter a valid e-mail address.', errConsent: 'Tick the box to continue.', required: 'required',
+      errName: 'Enter your name — letters only, min. 2.', errPhone: 'Enter a valid phone number, e.g. +48 512 345 678.', errEmail: 'Enter a valid e-mail address.', errConsent: 'Tick the box to continue.', required: 'required',
     },
     review: { title: 'Check the details', service: 'Service', staff: 'Specialist', when: 'Date & time', client: 'Details', price: 'Price', duration: 'Duration', confirm: 'Confirm booking', edit: 'Change' },
     done: {
@@ -297,7 +297,7 @@ const ru: Dict = {
     description: 'VÉRAN Atelier — бутиковое парикмахерское ателье во Вроцлаве. Стрижка, окрашивание, балаяж и укладка с индивидуальным подходом. Демонстрационный проект NEXOR STUDIO.',
   },
   nav: { atelier: 'Ателье', services: 'Услуги', gallery: 'Галерея', contact: 'Контакты', book: 'Записаться', menu: 'Меню', close: 'Закрыть', skip: 'Перейти к содержанию' },
-  hero: { kicker: 'Hair atelier — Wrocław', title1: 'Искусство', title2: 'точности.', sub1: 'Индивидуальный подход.', sub2: 'Вне времени.', scroll: 'Листайте', deco: 'VÉRAN' },
+  hero: { kicker: 'Парикмахерское ателье — Вроцлав', title1: 'Искусство', title2: 'точности.', sub1: 'Индивидуальный подход.', sub2: 'Вне времени.', scroll: 'Листайте', deco: 'VÉRAN' },
   atelier: {
     label: '01 — Ателье', title1: 'Красота —', title2: 'в деталях.',
     p1: 'VÉRAN — ателье, где причёска создаётся как вещь, сшитая на заказ. Мы начинаем с разговора, формы лица и ритма вашего дня — и только потом берём ножницы.',
@@ -320,7 +320,7 @@ const ru: Dict = {
   },
   gallery: {
     label: '03 — Галерея', title1: 'Галерея', title2: 'ателье', open: 'Увеличить фото', close: 'Закрыть галерею', prev: 'Предыдущее', next: 'Следующее',
-    captions: { 'interior-arch': 'Интерьер — дневной свет', 'tool-comb-dark': 'Деталь — расчёска', 'hair-macro-a': 'Фактура — движение волос', 'interior-mirror': 'Кресло и зеркало', 'stone-columns': 'Материал — тень и камень', 'products-dark': 'Уход', 'interior-marble': 'Рабочие места', 'tool-brush': 'Инструменты' },
+    captions: { 'basins-row': 'Зона мытья', 'hair-macro-a': 'Фактура — движение волос', 'marble-vanity': 'Мрамор и тёплый свет', 'chair-leather': 'Кресло — чёрная кожа', 'marble-basin': 'Деталь — мрамор и стекло', 'tools-towel': 'Инструменты, готовые к работе', 'mirror-light': 'Зеркало в утреннем свете', 'products-dark': 'Уход' },
   },
   experience: {
     label: '04 — Опыт', title1: 'Опыт', title2: 'VÉRAN',
@@ -353,14 +353,14 @@ const ru: Dict = {
     steps: ['Услуга', 'Специалист', 'Дата', 'Время', 'Данные', 'Проверка', 'Подтверждение'],
     chooseService: 'Выберите услугу', chooseStaff: 'Выберите специалиста', any: 'Любой специалист', anyDesc: 'Ближайшее свободное время',
     staff: [
-      { id: 's1', role: 'Senior Stylist', desc: 'Стрижка, цвет, балаяж' },
-      { id: 's2', role: 'Colour Specialist', desc: 'Окрашивание, балаяж, уход' },
-      { id: 's3', role: 'Stylist', desc: 'Стрижка, укладка, уход' },
+      { id: 's1', role: 'Старший стилист', desc: 'Стрижка, цвет, балаяж' },
+      { id: 's2', role: 'Колорист', desc: 'Окрашивание, балаяж, уход' },
+      { id: 's3', role: 'Стилист', desc: 'Стрижка, укладка, уход' },
     ],
-    chooseDate: 'Выберите дату', closed: 'закрыто', chooseTime: 'Выберите время', noSlots: 'В этот день свободного времени нет. Выберите другую дату.', timezone: 'Время: Европа/Варшава',
+    chooseDate: 'Выберите дату', closed: 'закрыто', full: 'нет свободного времени', chooseTime: 'Выберите время', noSlots: 'В этот день свободного времени нет. Выберите другую дату.', timezone: 'Время: Европа/Варшава',
     form: {
       name: 'Имя и фамилия', phone: 'Телефон', email: 'E-mail', notes: 'Комментарий (необязательно)', consent: 'Я понимаю, что это демонстрационная запись, а данные остаются только в моём браузере.',
-      errName: 'Укажите имя (мин. 2 символа).', errPhone: 'Укажите корректный номер телефона, напр. +48 600 000 000.', errEmail: 'Укажите корректный адрес e-mail.', errConsent: 'Отметьте согласие, чтобы продолжить.', required: 'обязательно',
+      errName: 'Укажите имя — только буквы, мин. 2.', errPhone: 'Укажите корректный номер телефона, напр. +48 512 345 678.', errEmail: 'Укажите корректный адрес e-mail.', errConsent: 'Отметьте согласие, чтобы продолжить.', required: 'обязательно',
     },
     review: { title: 'Проверьте детали', service: 'Услуга', staff: 'Специалист', when: 'Дата и время', client: 'Данные', price: 'Цена', duration: 'Длительность', confirm: 'Подтвердить запись', edit: 'Изменить' },
     done: {

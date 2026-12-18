@@ -110,6 +110,13 @@ export function freeSlots(date: string, serviceId: ServiceId, staff: string, ign
   return out;
 }
 
+/** Calendar state including availability: an open day with no free start left becomes 'full'. */
+export function dayAvailability(date: string, serviceId: ServiceId, staff: string, ignoreId?: string): 'past' | 'closed' | 'open' | 'beyond' | 'full' {
+  const st = dayState(date);
+  if (st !== 'open') return st;
+  return freeSlots(date, serviceId, staff, ignoreId).length ? 'open' : 'full';
+}
+
 export function pickStaff(date: string, serviceId: ServiceId, staff: string, start: number, ignoreId?: string): string | null {
   const svc = serviceById(serviceId); if (!svc) return null;
   const pool = staff === 'any' ? svc.staff : [staff];
@@ -122,10 +129,19 @@ export function makeCode() {
   return s;
 }
 
+/** Phone check lives in ./phone (libphonenumber-js metadata, ~40 kB gzip) and loads when the booking dialog opens. */
+let phoneCheck: ((v: string) => boolean) | null = null;
+export const loadPhoneCheck = () => import('./phone.ts').then((m) => { phoneCheck = m.plausiblePhone; });
+function plausiblePhone(v: string) {
+  if (phoneCheck) return phoneCheck(v);
+  const d = v.replace(/[\s\-().]/g, ''); // fallback until the module arrives
+  return /^\+?\d{9,15}$/.test(d) && !/^\+?(\d)\1+$/.test(d) && !/^(?:\+?48)?\d(\d)\1{6,}$/.test(d);
+}
 export const validators = {
-  name: (v: string) => v.trim().length >= 2,
-  phone: (v: string) => { const d = v.replace(/[\s\-()]/g, ''); return /^\+?\d{9,15}$/.test(d); },
-  email: (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()),
+  // letters of any script (Polish ą ę ł ż…, Ukrainian і ї є ґ…), spaces, hyphen, apostrophe; at least 2 letters
+  name: (v: string) => { const t = v.trim().replace(/\s+/g, ' '); return t.length <= 60 && /^\p{L}[\p{L}\p{M}'’ .-]*$/u.test(t) && (t.match(/\p{L}/gu) ?? []).length >= 2 && !/^(\p{L})\1+$/u.test(t); },
+  phone: plausiblePhone,
+  email: (v: string) => { const t = v.trim(); return t.length <= 254 && !/\.\./.test(t) && /^[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,24}$/.test(t) && !/^[.]|[.]@/.test(t); },
 };
 
 export function icsFor(b: Booking, title: string) {

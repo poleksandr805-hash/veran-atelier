@@ -239,13 +239,15 @@ export class ScissorsStage {
   /** debug hooks for automated QA */
   debug() {
     return { ready: this.ready, soft: this.soft, layout: this.layout, progress: this.progress, open: this.cur.open, dpr: this.dpr, env: this.envKind,
-      a: this.pivA?.rotation.y ?? null, b: this.pivB?.rotation.y ?? null, intro: this.intro, calls: this.renderer.info.render.calls, tris: this.renderer.info.render.triangles };
+      a: this.pivA?.rotation.y ?? null, b: this.pivB?.rotation.y ?? null, intro: this.intro, calls: this.renderer.info.render.calls, tris: this.renderer.info.render.triangles,
+      geos: this.renderer.info.memory.geometries, texs: this.renderer.info.memory.textures, lost: this.lost };
   }
 
   dispose() {
     cancelAnimationFrame(this.raf); this.active = false;
     this.canvas.removeEventListener('webglcontextlost', this.onLost); this.canvas.removeEventListener('webglcontextrestored', this.onRestored);
-    this.scene.traverse((o) => { const m = o as Mesh; if (m.isMesh) { m.geometry.dispose(); const mats = Array.isArray(m.material) ? m.material : [m.material]; mats.forEach((x) => x.dispose()); } });
+    this.scene.traverse((o) => { const m = o as Mesh; if (m.isMesh) { m.geometry.dispose(); const mats = Array.isArray(m.material) ? m.material : [m.material]; mats.forEach((x) => { for (const v of Object.values(x)) if (v && (v as { isTexture?: boolean }).isTexture) (v as { dispose: () => void }).dispose(); x.dispose(); }); } });
     this.env.dark?.dispose(); this.env.light?.dispose(); this.renderer.dispose();
+    this.renderer.forceContextLoss(); // hand the GPU context back immediately (iOS caps live WebGL contexts)
   }
 }

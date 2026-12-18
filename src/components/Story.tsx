@@ -7,6 +7,12 @@ import type { T } from '../i18n';
 import { asset } from '../util';
 
 gsap.registerPlugin(ScrollTrigger);
+// iOS Safari: the URL bar collapsing only changes height — don't recompute every trigger (avoids scroll jumps)
+ScrollTrigger.config({ ignoreMobileResize: true });
+
+/** Timeline positions (0–1 of the story scroll). Atelier text is fully readable between ~0.43 and 0.548. */
+const ATELIER_IN = 0.33;
+const ATELIER_FULL = 0.5;
 
 const gl = (() => {
   try {
@@ -83,7 +89,7 @@ export function Story({ t, onBook }: { t: T; onBook: () => void }) {
       panB.style.transform = `translate3d(${(nx * d).toFixed(1)}px, ${(ny * d).toFixed(1)}px, 0)`;
     };
 
-    const proxy = { cut: 0 };
+    const proxy = { cut: 0 }; let cleanupNav = () => {};
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
@@ -98,18 +104,34 @@ export function Story({ t, onBook }: { t: T; onBook: () => void }) {
           },
         },
       });
+      const st = tl.scrollTrigger!;
+      const goAtelier = (e?: Event) => {
+        e?.preventDefault();
+        const y = st.start + ATELIER_FULL * (st.end - st.start);
+        const run = () => window.scrollTo({ top: y, behavior: reduced ? 'auto' : 'smooth' });
+        // the mobile menu locks scrolling until it closes — wait for that frame
+        if (document.documentElement.classList.contains('no-scroll')) setTimeout(run, 80); else run();
+        history.replaceState(null, '', '#atelier');
+      };
+      const onClick = (e: MouseEvent) => { const a = (e.target as HTMLElement).closest('a[href="#atelier"]'); if (a) goAtelier(e); };
+      document.addEventListener('click', onClick);
+      if (location.hash === '#atelier') requestAnimationFrame(() => { ScrollTrigger.refresh(); goAtelier(); });
+      cleanupNav = () => document.removeEventListener('click', onClick);
       tl.to('.stage__scroll', { autoAlpha: 0, duration: 0.05 }, 0)
         .to('.stage__hero-title', { yPercent: -18, autoAlpha: 0, duration: 0.14 }, 0.12)
         .to('.stage__hero-meta', { y: -40, autoAlpha: 0, duration: 0.1 }, 0.1)
         .to('.stage__kicker', { autoAlpha: 0, duration: 0.1 }, 0.14)
         .to('.stage__deco', { xPercent: -8, autoAlpha: 0, duration: 0.3 }, 0.02)
-        .fromTo('.stage__atelier .rv', { y: 50, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.08, stagger: 0.012 }, 0.355)
-        .to('.stage__atelier', { autoAlpha: 0, y: -40, duration: 0.05 }, 0.565)
+        .fromTo('.stage__atelier .rv', { y: 50, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.06, stagger: 0.008 }, ATELIER_IN)
+        .to('.stage__atelier', { autoAlpha: 0, y: -40, duration: 0.04 }, 0.548)
         .fromTo('.stage__slit', { scaleX: 0, autoAlpha: 1 }, { scaleX: 1, duration: 0.035 }, 0.605)
         .to(proxy, { cut: 1, duration: 0.09, ease: 'power2.in', onUpdate: () => applyCut(proxy.cut) }, 0.643)
         .to('.stage__slit', { autoAlpha: 0, duration: 0.02 }, 0.655)
-        .fromTo('.stage__interlude .rv', { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.07, stagger: 0.02 }, 0.77)
-        .to('.stage__interlude', { autoAlpha: 0, y: -30, duration: 0.05 }, 0.95);
+        // static poster (no WebGL / before 3D boots) cannot fly away like the model, so it fades before the interlude line
+        .fromTo('.stage', { '--po': 1 }, { '--po': 0, duration: 0.05, ease: 'none' }, 0.69)
+        .fromTo('.stage__interlude .rv', { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.06, stagger: 0.02 }, 0.745)
+        // the line stays on screen and drifts up, so the stage hands over to Usługi without an empty frame
+        .to('.stage__interlude', { yPercent: -12, duration: 0.2 }, 0.8);
     }, el);
 
     const ro = new ResizeObserver(() => { stage?.resize(); layoutCut(); ScrollTrigger.refresh(); });
@@ -123,7 +145,7 @@ export function Story({ t, onBook }: { t: T; onBook: () => void }) {
     const onMove = (e: PointerEvent) => stage?.setPointer((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);
     if (fine) window.addEventListener('pointermove', onMove, { passive: true });
     return () => {
-      disposed = true; clearTimeout(bootTimer);
+      disposed = true; clearTimeout(bootTimer); cleanupNav();
       ctx.revert(); ro.disconnect(); io.disconnect(); document.removeEventListener('visibilitychange', vis);
       window.removeEventListener('pointermove', onMove); stage?.dispose();
     };

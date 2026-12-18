@@ -49,7 +49,7 @@ export function Services({ t, onBook }: { t: T; onBook: (s?: ServiceId) => void 
 }
 
 /* ---------------- Gallery: asymmetric editorial grid + lightbox ---------------- */
-const GALLERY = ['interior-arch', 'tool-comb-dark', 'hair-macro-a', 'interior-mirror', 'stone-columns', 'products-dark', 'interior-marble', 'tool-brush'];
+const GALLERY = ['basins-row', 'hair-macro-a', 'marble-vanity', 'chair-leather', 'marble-basin', 'tools-towel', 'mirror-light', 'products-dark'];
 export function Gallery({ t }: { t: T }) {
   const [idx, setIdx] = useState<number | null>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
@@ -102,7 +102,7 @@ export function Gallery({ t }: { t: T }) {
 }
 
 /* ---------------- Experience: four steps, oversized numerals ---------------- */
-const EXP_IMG = ['interior-chairs', 'products-amber', 'tool-comb-strands', 'hair-macro-b'];
+const EXP_IMG = ['interior-dark', 'products-amber', 'scissors-towel', 'hair-macro-b'];
 export function Experience({ t }: { t: T }) {
   return (
     <section className="section section--stone experience" id="doswiadczenie" data-theme="light" aria-labelledby="exp-title">
@@ -173,7 +173,7 @@ export function Contact({ t, onBook }: { t: T; onBook: () => void }) {
           <p className="label" data-reveal>{t.contact.label}</p>
           <h2 id="contact-title" className="display display--xl" data-reveal>{t.contact.title1}<br /><em>{t.contact.title2}</em></h2>
         </header>
-        <div className="contact__img" data-reveal="img"><Picture name="travertine" alt="" sizes="(max-width: 760px) 92vw, 40vw" /></div>
+        <div className="contact__img" data-reveal="img"><Picture name="shelves" alt="" sizes="(max-width: 760px) 92vw, 40vw" /></div>
         <dl className="contact__info" data-reveal>
           <div><dt>{t.contact.city}</dt><dd><a className="ulink" href="https://www.google.com/maps/search/?api=1&query=Wroc%C5%82aw" target="_blank" rel="noopener noreferrer">{t.contact.map} ↗</a></dd></div>
           <div><dt>{t.contact.hoursLabel}</dt><dd><table className="hours"><tbody>{t.contact.hours.map(([d, h]) => <tr key={d}><th scope="row">{d}</th><td>{h}</td></tr>)}</tbody></table></dd></div>

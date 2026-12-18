@@ -21,6 +21,7 @@ export default function App() {
   const [draft, setDraftState] = useState<Draft>(() => loadDraft() ?? emptyDraft());
   const [version, setVersion] = useState(0);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [overMedia, setOverMedia] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
   const setLang = useCallback((l: Lang) => { setLangState(l); localStorage.setItem('veran.lang', l); }, []);
@@ -42,9 +43,17 @@ export default function App() {
     const check = () => {
       raf = 0;
       setScrolled(scrollY > 40);
-      const stack = document.elementsFromPoint(innerWidth / 2, 34);
-      const sec = stack.find((el) => !el.closest('.header') && el.closest('[data-theme]'))?.closest('[data-theme]') as HTMLElement | undefined;
-      if (sec) setTheme(sec.dataset.theme === 'light' ? 'light' : 'dark');
+      // sample the strip under the bar (logo · centre · controls): theme from the centre, veil if any point sits on a photo
+      const y = Math.min(34, innerHeight / 2);
+      let media = false; let found: 'dark' | 'light' | null = null;
+      for (const x of [innerWidth * 0.5, innerWidth * 0.12, innerWidth * 0.88]) {
+        const stack = document.elementsFromPoint(x, y).filter((el) => !el.closest('.header, .mmenu'));
+        if (stack.some((el) => el.closest('.pic, picture, .g-btn'))) media = true;
+        const sec = stack.find((el) => el.closest('[data-theme]'))?.closest('[data-theme]') as HTMLElement | undefined;
+        if (sec && !found) found = sec.dataset.theme === 'light' ? 'light' : 'dark';
+      }
+      if (found) setTheme(found);
+      setOverMedia(media);
     };
     const on = () => { if (!raf) raf = requestAnimationFrame(check); };
     window.addEventListener('scroll', on, { passive: true }); window.addEventListener('resize', on); window.addEventListener('veran:theme', on); check();
@@ -105,7 +114,7 @@ export default function App() {
   return (
     <>
       <a className="skip" href="#uslugi">{t.nav.skip}</a>
-      <header className={`header is-${menu ? 'dark' : theme}${scrolled ? ' is-scrolled' : ''}`}>
+      <header className={`header is-${menu ? 'dark' : theme}${scrolled ? ' is-scrolled' : ''}${overMedia && !menu ? ' is-over-media' : ''}`}>
         <a href="#top" className="header__logo intro" style={{ '--d': '0.15s' } as React.CSSProperties} aria-label="VÉRAN Atelier" onClick={() => setMenu(false)}>
           <Logo />
         </a>

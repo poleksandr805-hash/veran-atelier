@@ -42,3 +42,4 @@ qa-output/
 
 !.env.example
 deliverables/
+assets-src/photos/_unused/

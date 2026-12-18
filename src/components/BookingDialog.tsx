@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Lang, ServiceId, T } from '../i18n';
 import { LANGS } from '../i18n';
 import {
-  SERVICES, serviceById, dayState, freeSlots, fmtTime, warsawNow, addDays, parseISO, toISO, weekday, pickStaff, makeCode,
-  repo, validators, icsFor, toMin, type Booking,
+  SERVICES, serviceById, freeSlots, fmtTime, warsawNow, addDays, parseISO, toISO, weekday, pickStaff, makeCode,
+  repo, validators, icsFor, toMin, dayAvailability, loadPhoneCheck, type Booking,
 } from '../booking/engine';
 
 export type Draft = {
@@ -17,6 +17,7 @@ export const loadDraft = (): Draft | null => { try { const d = JSON.parse(sessio
 export function BookingDialog({ t, lang, draft, setDraft, onClose, onChanged }: {
   t: T; lang: Lang; draft: Draft; setDraft: (f: (d: Draft) => Draft) => void; onClose: () => void; onChanged: () => void;
 }) {
+  useEffect(() => { loadPhoneCheck(); }, []);
   const b = t.booking; const intl = LANGS.find((l) => l.id === lang)!.intl;
   const panel = useRef<HTMLDivElement>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -135,7 +136,7 @@ export function BookingDialog({ t, lang, draft, setDraft, onClose, onChanged }: 
             </fieldset>
           )}
 
-          {draft.step === 3 && svc && <Calendar t={t} intl={intl} value={draft.date} onPick={(d) => set({ date: d, time: null, step: 4 })} />}
+          {draft.step === 3 && svc && <Calendar t={t} intl={intl} value={draft.date} serviceId={svc.id} staff={draft.staff} ignoreId={draft.editingId ?? undefined} onPick={(d) => set({ date: d, time: null, step: 4 })} />}
 
           {draft.step === 4 && svc && draft.date && (
             <TimeGrid t={t} date={draft.date} label={dateFmt(draft.date)} slots={freeSlots(draft.date, svc.id, draft.staff, draft.editingId ?? undefined)} value={draft.time}
@@ -145,7 +146,7 @@ export function BookingDialog({ t, lang, draft, setDraft, onClose, onChanged }: 
           {draft.step === 5 && (
             <form className="bk__form" noValidate onSubmit={(e) => { e.preventDefault(); next(); }}>
               <Field label={b.form.name} name="name" autoComplete="name" value={draft.name} error={errors.name} onChange={(v) => set({ name: v })} autoFocus />
-              <Field label={b.form.phone} name="phone" type="tel" inputMode="tel" autoComplete="tel" value={draft.phone} error={errors.phone} onChange={(v) => set({ phone: v })} placeholder="+48 600 000 000" />
+              <Field label={b.form.phone} name="phone" type="tel" inputMode="tel" autoComplete="tel" value={draft.phone} error={errors.phone} onChange={(v) => set({ phone: v })} placeholder="+48 5xx xxx xxx" />
               <Field label={b.form.email} name="email" type="email" inputMode="email" autoComplete="email" value={draft.email} error={errors.email} onChange={(v) => set({ email: v })} />
               <label className="field">
                 <span className="field__label">{b.form.notes}</span>
@@ -235,7 +236,7 @@ function Field({ label, name, value, onChange, error, ...rest }: { label: string
   );
 }
 
-function Calendar({ t, intl, value, onPick }: { t: T; intl: string; value: string | null; onPick: (d: string) => void }) {
+function Calendar({ t, intl, value, serviceId, staff, ignoreId, onPick }: { t: T; intl: string; value: string | null; serviceId: ServiceId; staff: string; ignoreId?: string; onPick: (d: string) => void }) {
   const today = warsawNow().date;
   const [month, setMonth] = useState(() => (value ?? today).slice(0, 7));
   const days = useMemo(() => {
@@ -259,16 +260,17 @@ function Calendar({ t, intl, value, onPick }: { t: T; intl: string; value: strin
         {t.booking.weekdays.split(',').map((w) => <span key={w} className="cal__wd" aria-hidden="true">{w}</span>)}
         {days.map((d, i) => {
           if (!d) return <span key={`e${i}`} />;
-          const st = dayState(d); const ok = st === 'open';
+          const st = dayAvailability(d, serviceId, staff, ignoreId); const ok = st === 'open';
           const label = new Intl.DateTimeFormat(intl, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(parseISO(d));
           return (
             <button key={d} className={`cal__day is-${st}${value === d ? ' is-on' : ''}${d === today ? ' is-today' : ''}`} disabled={!ok}
-              onClick={() => onPick(d)} aria-pressed={value === d} aria-label={st === 'closed' ? `${label} — ${t.booking.closed}` : label} data-autofocus={value === d || (!value && d === today) ? '' : undefined}>
+              onClick={() => onPick(d)} aria-pressed={value === d} aria-label={st === 'closed' ? `${label} — ${t.booking.closed}` : st === 'full' ? `${label} — ${t.booking.full}` : label} title={st === 'full' ? t.booking.full : st === 'closed' ? t.booking.closed : undefined} data-autofocus={value === d || (!value && d === today) ? '' : undefined}>
               {+d.slice(8)}
             </button>
           );
         })}
       </div>
+      <p className="note cal__legend"><span className="cal__key is-closed">12</span> {t.booking.closed} <span className="cal__key is-full">12</span> {t.booking.full}</p>
       <p className="note">{t.booking.timezone}</p>
     </div>
   );
@@ -283,6 +285,7 @@ function TimeGrid({ t, label, slots, value, onPick }: { t: T; date: string; labe
           {slots.map((m, i) => <button key={m} className={`time${value === m ? ' is-on' : ''}`} aria-pressed={value === m} onClick={() => onPick(m)} data-autofocus={i === 0 ? '' : undefined}>{fmtTime(m)}</button>)}
         </div>
       )}
+      <p className="note cal__legend"><span className="cal__key is-closed">12</span> {t.booking.closed} <span className="cal__key is-full">12</span> {t.booking.full}</p>
       <p className="note">{t.booking.timezone}</p>
     </div>
   );
